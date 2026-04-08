@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Combat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Rajdhani:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="menu-wrapper">
+      <p class="overline">Arcade Tournament</p>
+      <h1 class="title">Simple Combat</h1>
+      <p class="subtitle">Pick a mode and jump straight into battle.</p>
+
+      <nav class="menu-buttons" aria-label="Main menu">
+        <button class="menu-btn" data-action="start">Start Battle</button>
+        <button class="menu-btn" data-action="how">How to Play</button>
+        <button class="menu-btn" data-action="credits">Credits</button>
+      </nav>
+
+      <section id="panel" class="info-panel" aria-live="polite"></section>
+    </main>
+
+    <section class="game-screen" id="gameScreen" aria-label="Fight arena">
+      <header class="hud">
+        <div class="health-wrap">
+          <p class="fighter-name">Player</p>
+          <div class="health-bar">
+            <div id="playerHealth" class="health-fill player-health"></div>
+          </div>
+        </div>
+        <p id="roundText" class="round-text">Round 1</p>
+        <div class="health-wrap">
+          <p class="fighter-name">Bot</p>
+          <div class="health-bar">
+            <div id="botHealth" class="health-fill bot-health"></div>
+          </div>
+        </div>
+      </header>
+
+      <canvas id="arenaCanvas" width="960" height="540" aria-label="2D arena"></canvas>
+
+      <div class="arena-controls">
+        <p>Move: A / D</p>
+        <p>Jump: W or Space</p>
+        <p>Punch: J</p>
+        <p>Kick: K</p>
+      </div>
+
+      <p id="arenaMessage" class="arena-message"></p>
+      <button id="backToMenu" class="menu-btn back-btn">Back To Menu</button>
+
+      <div id="pauseOverlay" class="pause-overlay" aria-hidden="true">
+        <div class="pause-card">
+          <p class="pause-title">Paused</p>
+          <p id="countdownDisplay" class="countdown-display"></p>
+
+          <div id="pauseMenuActions" class="pause-actions">
+            <button id="pauseContinue" class="menu-btn">Continue</button>
+            <button id="pauseSettings" class="menu-btn">Settings</button>
+            <button id="pauseMainMenu" class="menu-btn">Main Menu</button>
+          </div>
+
+          <div id="settingsPanel" class="settings-panel">
+            <p>Settings</p>
+            <p class="settings-note">Audio, controls en moeilijkheid komen hier binnenkort.</p>
+            <button id="settingsBack" class="menu-btn">Back</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script src="script.js"></script>
+  </body>
+</html>
