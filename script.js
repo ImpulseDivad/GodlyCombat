@@ -9,6 +9,9 @@ const playerHealthBar = document.getElementById("playerHealth");
 const botHealthBar = document.getElementById("botHealth");
 const roundText = document.getElementById("roundText");
 const arenaMessage = document.getElementById("arenaMessage");
+const resultOverlay = document.getElementById("resultOverlay");
+const resultTitle = document.getElementById("resultTitle");
+const resultSubtitle = document.getElementById("resultSubtitle");
 const pauseOverlay = document.getElementById("pauseOverlay");
 const pauseContinueBtn = document.getElementById("pauseContinue");
 const pauseSettingsBtn = document.getElementById("pauseSettings");
@@ -101,6 +104,12 @@ function resetRound() {
   arenaMessage.textContent = "";
   arenaMessage.classList.remove("is-game-over");
   arenaMessage.classList.remove("is-victory");
+  arenaMessage.classList.remove("is-visible");
+  resultOverlay.classList.remove("is-visible");
+  resultOverlay.setAttribute("aria-hidden", "true");
+  resultTitle.textContent = "";
+  resultTitle.classList.remove("is-game-over", "is-victory");
+  resultSubtitle.textContent = "";
   closePauseMenu();
   updateHud();
 }
@@ -134,6 +143,8 @@ function returnToMenu() {
   gameScreen.classList.remove("active");
   menuWrapper.style.display = "block";
   arenaMessage.textContent = "";
+  resultOverlay.classList.remove("is-visible");
+  resultOverlay.setAttribute("aria-hidden", "true");
   roundOver = true;
   if (animationId) {
     cancelAnimationFrame(animationId);
@@ -263,17 +274,34 @@ function tryDealDamage(attacker, defender) {
 
 function endRound(winner) {
   roundOver = true;
+  stopCountdown();
+  closePauseMenu();
   arenaMessage.classList.remove("is-game-over");
   arenaMessage.classList.remove("is-victory");
+  arenaMessage.classList.remove("is-visible");
 
   if (winner === bot) {
     arenaMessage.textContent = "GAME OVER - Druk R om opnieuw te spelen.";
     arenaMessage.classList.add("is-game-over");
-    return;
+    resultTitle.textContent = "Game Over";
+    resultTitle.classList.add("is-game-over");
+    resultSubtitle.textContent = "Druk R om opnieuw te spelen.";
+  } else {
+    arenaMessage.textContent = "VICTORY - Druk R om opnieuw te spelen.";
+    arenaMessage.classList.add("is-victory");
+    resultTitle.textContent = "Victory";
+    resultTitle.classList.add("is-victory");
+    resultSubtitle.textContent = "Druk R om opnieuw te spelen.";
   }
 
-  arenaMessage.textContent = "VICTORY - Druk R om opnieuw te spelen.";
-  arenaMessage.classList.add("is-victory");
+  arenaMessage.classList.add("is-visible");
+  resultOverlay.classList.add("is-visible");
+  resultOverlay.setAttribute("aria-hidden", "false");
+
+  if (animationId) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
 }
 
 function updateHud() {
@@ -483,6 +511,11 @@ function gameLoop(now) {
   drawArenaBackground();
   drawFighter(player);
   drawFighter(bot);
+
+  if (roundOver) {
+    animationId = null;
+    return;
+  }
 
   if (gameScreen.classList.contains("active")) {
     animationId = requestAnimationFrame(gameLoop);

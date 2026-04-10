@@ -196,6 +196,74 @@ body {
   background: #84ceff;
 }
 
+.result-overlay {
+  position: absolute;
+  inset: 0.8rem;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  background: rgba(7, 8, 22, 0.68);
+  border: 4px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96) translateY(10px);
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s ease,
+    visibility 0s linear 0.32s;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.result-overlay.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s ease;
+}
+
+.result-title,
+.result-subtitle {
+  margin: 0;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.result-title {
+  padding: 0.55rem 0.9rem;
+  border: 4px solid var(--ink);
+  background: #fff2ca;
+  color: var(--ink);
+  font-family: "Cinzel", serif;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  letter-spacing: 0.08em;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+}
+
+.result-title.is-victory {
+  color: #37e6ff;
+  box-shadow: 0 0 0 3px rgba(55, 230, 255, 0.18), 0 0 32px rgba(55, 230, 255, 0.25);
+}
+
+.result-title.is-game-over {
+  color: #ff4f4f;
+  box-shadow: 0 0 0 3px rgba(255, 79, 79, 0.18), 0 0 32px rgba(255, 79, 79, 0.2);
+}
+
+.result-subtitle {
+  padding: 0.45rem 0.8rem;
+  border: 3px solid var(--ink);
+  background: rgba(247, 241, 223, 0.96);
+  color: var(--ink);
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
 .arena-controls {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -218,6 +286,12 @@ body {
   text-align: center;
   font-size: 1.05rem;
   font-weight: 700;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.26s ease,
+    transform 0.26s ease,
+    text-shadow 0.26s ease;
 }
 
 .arena-message.is-game-over,
@@ -226,6 +300,11 @@ body {
   font-size: clamp(1.1rem, 3vw, 1.7rem);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.arena-message.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .arena-message.is-game-over {
