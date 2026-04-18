@@ -21,22 +21,36 @@ body {
   place-items: center;
   font-family: "Rajdhani", sans-serif;
   color: var(--ink);
-  background:
+  background-color: #5fa83a;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(0, 0, 0, 0.08) 40px,
+      rgba(0, 0, 0, 0.08) 80px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 40px,
+      rgba(255, 255, 255, 0.06) 40px,
+      rgba(255, 255, 255, 0.06) 80px
+    ),
     linear-gradient(
-      to bottom,
-      var(--sky) 0 28%,
-      var(--grass-a) 28% 40%,
-      var(--grass-b) 40% 52%,
-      var(--road) 52% 70%,
-      var(--grass-a) 70% 100%
+      135deg,
+      #5dd47f 0%,
+      #52b66b 25%,
+      #47a557 50%,
+      #3d9443 75%,
+      #328330 100%
     );
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 1rem;
+  overflow: hidden;
+  padding: 0.5rem;
 }
 
 .menu-wrapper {
-  width: min(92vw, 640px);
+  width: min(90vw, 600px);
   padding: clamp(1.2rem, 4vw, 2rem);
   text-align: center;
   border: 4px solid var(--ink);
@@ -130,12 +144,12 @@ body {
 
 .game-screen {
   display: none;
-  width: min(96vw, 1020px);
+  width: min(92vw, 980px);
   border: 4px solid var(--ink);
   background: #f7f1df;
   box-shadow: 10px 10px 0 var(--shadow);
-  padding: 0.8rem;
-  gap: 0.7rem;
+  padding: 0.6rem;
+  gap: 0.5rem;
   position: relative;
 }
 
@@ -193,6 +207,8 @@ body {
 #arenaCanvas {
   width: 100%;
   height: auto;
+  max-height: 54dvh;
+  display: block;
   border: 4px solid var(--ink);
   image-rendering: pixelated;
   background: #84ceff;
@@ -204,17 +220,16 @@ body {
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 0.45rem;
-  background: rgba(7, 8, 22, 0.68);
-  border: 4px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  gap: 0.5rem;
+  background: rgba(29, 31, 38, 0.72);
+  border: 4px solid var(--ink);
   opacity: 0;
   visibility: hidden;
-  transform: scale(0.96) translateY(10px);
+  transform: translateY(8px);
   transition:
-    opacity 0.32s ease,
-    transform 0.32s ease,
-    visibility 0s linear 0.32s;
+    opacity 0.14s linear,
+    transform 0.14s linear,
+    visibility 0s linear 0.14s;
   pointer-events: none;
   z-index: 4;
 }
@@ -222,10 +237,10 @@ body {
 .result-overlay.is-visible {
   opacity: 1;
   visibility: visible;
-  transform: scale(1) translateY(0);
+  transform: translateY(0);
   transition:
-    opacity 0.32s ease,
-    transform 0.32s ease;
+    opacity 0.14s linear,
+    transform 0.14s linear;
 }
 
 .result-title,
@@ -236,39 +251,40 @@ body {
 }
 
 .result-title {
-  padding: 0.55rem 0.9rem;
+  padding: 0.55rem 1rem;
   border: 4px solid var(--ink);
   background: #fff2ca;
   color: var(--ink);
-  font-family: "Cinzel", serif;
-  font-size: clamp(2rem, 6vw, 4.5rem);
-  letter-spacing: 0.08em;
-  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+  font-family: "Rajdhani", sans-serif;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  box-shadow: 6px 6px 0 var(--ink);
 }
 
 .result-title.is-victory {
-  color: #37e6ff;
-  box-shadow: 0 0 0 3px rgba(55, 230, 255, 0.18), 0 0 32px rgba(55, 230, 255, 0.25);
+  color: #1d1f26;
+  background: #9effaa;
 }
 
 .result-title.is-game-over {
-  color: #ff4f4f;
-  box-shadow: 0 0 0 3px rgba(255, 79, 79, 0.18), 0 0 32px rgba(255, 79, 79, 0.2);
+  color: #fff;
+  background: #b62222;
 }
 
 .result-subtitle {
-  padding: 0.45rem 0.8rem;
+  padding: 0.42rem 0.8rem;
   border: 3px solid var(--ink);
-  background: rgba(247, 241, 223, 0.96);
+  background: #fff2ca;
   color: var(--ink);
-  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  font-size: clamp(0.95rem, 2.4vw, 1.1rem);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
 }
 
 .arena-controls {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 0.5rem;
 }
 
@@ -277,9 +293,16 @@ body {
   border: 3px solid var(--ink);
   background: #fff2ca;
   text-align: center;
-  padding: 0.4rem;
-  font-size: 0.94rem;
+  padding: 0.32rem;
+  font-size: 0.88rem;
   font-weight: 700;
+}
+
+@media (max-width: 920px), (max-height: 820px) {
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
 }
 
 .arena-message {
