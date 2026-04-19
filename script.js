@@ -49,6 +49,12 @@ const playerSprites = {
   kickMid: loadSprite("Images Simple combat/middlekick_drilla.png"),
   walkA: loadSprite("Images Simple combat/pixil-frame-0 (15).png"),
   walkB: loadSprite("Images Simple combat/pixil-frame-0 (16).png"),
+  walk: [
+    loadSprite("Images Simple combat/walking_drilla1.png"),
+    loadSprite("Images Simple combat/walking_drilla2 (2).png"),
+    loadSprite("Images Simple combat/walking_drilla3.png"),
+    loadSprite("Images Simple combat/walking_drilla4.png"),
+  ],
 };
 
 const arena = {
@@ -73,6 +79,7 @@ let lastTime = 0;
 let isPaused = false;
 let isCountingDown = false;
 let countdownTimer = null;
+let fightCountdownActive = false;
 
 const player = createFighter({
   name: "Player",
@@ -87,6 +94,75 @@ const bot = createFighter({
   color: "#ff4f4f",
   controls: false,
 });
+
+function preloadSprites() {
+  const spritesToPreload = [
+    playerSprites.idle,
+    playerSprites.crouch,
+    playerSprites.block,
+    playerSprites.punchLeft,
+    playerSprites.punchRight,
+    playerSprites.kickHigh,
+    playerSprites.kickLow,
+    playerSprites.kickMid,
+    playerSprites.walkA,
+    playerSprites.walkB,
+    ...playerSprites.walk,
+  ];
+  
+  return Promise.all(
+    spritesToPreload.map(
+      (sprite) =>
+        new Promise((resolve) => {
+          const checkReady = setInterval(() => {
+            if (sprite && sprite.ready) {
+              clearInterval(checkReady);
+              resolve();
+            }
+          }, 16);
+        })
+    )
+  );
+}
+
+function startFightCountdown() {
+  const countdownOverlay = document.getElementById("fightCountdown");
+  const countdownText = document.getElementById("countdownText");
+  fightCountdownActive = true;
+  
+  const sequence = [
+    { number: "3", duration: 600, className: "is-three" },
+    { number: "2", duration: 600, className: "is-two" },
+    { number: "1", duration: 600, className: "is-one" },
+    { number: "FIGHT!", duration: 800, className: "is-fight" },
+  ];
+  
+  countdownOverlay.classList.add("is-visible");
+  countdownOverlay.setAttribute("aria-hidden", "false");
+  
+  let sequenceIndex = 0;
+  let totalDelay = 0;
+  
+  const showNext = () => {
+    if (sequenceIndex >= sequence.length) {
+      countdownOverlay.classList.remove("is-visible");
+      countdownOverlay.setAttribute("aria-hidden", "true");
+      fightCountdownActive = false;
+      animationId = requestAnimationFrame(gameLoop);
+      return;
+    }
+    
+    const current = sequence[sequenceIndex];
+    countdownText.textContent = current.number;
+    countdownText.className = "countdown-text " + current.className;
+    
+    sequenceIndex += 1;
+    totalDelay += current.duration;
+    setTimeout(showNext, current.duration);
+  };
+  
+  showNext();
+}
 
 function createFighter({ name, x, color, controls }) {
   return {
@@ -165,7 +241,7 @@ function loadSprite(src) {
     let srcH = source.naturalHeight;
 
     if (maxX >= minX && maxY >= minY) {
-      const pad = 2;
+      const pad = 8;
       const left = Math.max(0, minX - pad);
       const top = Math.max(0, minY - pad);
       const right = Math.min(scanSize - 1, maxX + pad);
@@ -258,6 +334,43 @@ function showMessage(key) {
   panel.classList.add("show");
 }
 
+function startFightCountdown() {
+  const countdownOverlay = document.getElementById("fightCountdown");
+  const countdownText = document.getElementById("countdownText");
+  fightCountdownActive = true;
+  
+  const sequence = [
+    { number: "3", duration: 600, className: "is-three" },
+    { number: "2", duration: 600, className: "is-two" },
+    { number: "1", duration: 600, className: "is-one" },
+    { number: "FIGHT!", duration: 800, className: "is-fight" },
+  ];
+  
+  countdownOverlay.classList.add("is-visible");
+  countdownOverlay.setAttribute("aria-hidden", "false");
+  
+  let sequenceIndex = 0;
+  
+  const showNext = () => {
+    if (sequenceIndex >= sequence.length) {
+      countdownOverlay.classList.remove("is-visible");
+      countdownOverlay.setAttribute("aria-hidden", "true");
+      fightCountdownActive = false;
+      animationId = requestAnimationFrame(gameLoop);
+      return;
+    }
+    
+    const current = sequence[sequenceIndex];
+    countdownText.textContent = current.number;
+    countdownText.className = "countdown-text " + current.className;
+    
+    sequenceIndex += 1;
+    setTimeout(showNext, current.duration);
+  };
+  
+  showNext();
+}
+
 function startBattle() {
   panel.classList.remove("show");
   menuWrapper.style.display = "none";
@@ -268,7 +381,9 @@ function startBattle() {
   if (animationId) {
     cancelAnimationFrame(animationId);
   }
-  animationId = requestAnimationFrame(gameLoop);
+  preloadSprites().then(() => {
+    startFightCountdown();
+  });
 }
 
 function returnToMenu() {
@@ -287,7 +402,7 @@ function returnToMenu() {
 }
 
 function jump(fighter) {
-  if (roundOver || isPaused || isCountingDown) {
+  if (roundOver || isPaused || isCountingDown || fightCountdownActive) {
     return;
   }
   if (fighter.isBlocking) {
@@ -317,7 +432,8 @@ function startAttack(fighter, type, forcedKickVariant = null) {
     fighter.isBlocking ||
     roundOver ||
     isPaused ||
-    isCountingDown
+    isCountingDown ||
+    fightCountdownActive
   ) {
     return;
   }
@@ -350,7 +466,7 @@ function resolveQueuedAttack(fighter) {
 }
 
 function updateFighter(fighter, enemy) {
-  if (isPaused || isCountingDown) {
+  if (isPaused || isCountingDown || fightCountdownActive) {
     return;
   }
 
@@ -471,9 +587,9 @@ function tryDealDamage(attacker, defender) {
       ? attacker.kickVariant === "high"
         ? 108
         : attacker.kickVariant === "low"
-          ? 84
+          ? 90
           : 96
-      : 76;
+      : 100;
   const damage =
     isKick
       ? attacker.kickVariant === "high"
@@ -501,7 +617,7 @@ function tryDealDamage(attacker, defender) {
     (attacker.facing === 1 && horizontalDistance > 0) ||
     (attacker.facing === -1 && horizontalDistance < 0);
 
-  const maxVerticalDistance = isKick && attacker.kickVariant === "low" ? 60 : 80;
+  const maxVerticalDistance = isKick && attacker.kickVariant === "low" ? 100 : 80;
 
   if (inFacingDirection && Math.abs(horizontalDistance) <= range && verticalDistance < maxVerticalDistance) {
     const attackerToDefender = attackerMidX - defenderMidX;
@@ -547,9 +663,11 @@ function endRound(winner) {
     resultTitle.classList.add("is-game-over");
     resultSubtitle.textContent = "Druk R om opnieuw te spelen.";
   } else {
-    arenaMessage.textContent = "VICTORY - Druk R om opnieuw te spelen.";
+    const isFlawless = player.health === 100;
+    const victoryText = isFlawless ? "FLAWLESS VICTORY" : "VICTORY";
+    arenaMessage.textContent = victoryText + " - Druk R om opnieuw te spelen.";
     arenaMessage.classList.add("is-victory");
-    resultTitle.textContent = "Victory";
+    resultTitle.textContent = victoryText;
     resultTitle.classList.add("is-victory");
     resultSubtitle.textContent = "Druk R om opnieuw te spelen.";
   }
@@ -777,11 +895,7 @@ function drawPlayerSprite(fighter, isJumping) {
   ctx.fillRect(fighter.x + 18, arena.groundY - 2, fighter.w - 36, 6);
 
   let sprite = playerSprites.idle;
-  if (fighter.isBlocking) {
-    sprite = playerSprites.block;
-  } else if (fighter.isCrouching) {
-    sprite = playerSprites.crouch;
-  } else if (fighter.attackType === "punch") {
+  if (fighter.attackType === "punch") {
     sprite = fighter.facing === 1 ? playerSprites.punchRight : playerSprites.punchLeft;
   } else if (fighter.attackType === "kick") {
     if (fighter.kickVariant === "high") {
@@ -791,9 +905,13 @@ function drawPlayerSprite(fighter, isJumping) {
     } else {
       sprite = playerSprites.kickMid;
     }
+  } else if (fighter.isBlocking) {
+    sprite = playerSprites.block;
+  } else if (fighter.isCrouching) {
+    sprite = playerSprites.crouch;
   } else if (!isJumping && fighter.moving) {
-    const walkFrame = Math.floor(performance.now() / 120) % 2;
-    sprite = walkFrame === 0 ? playerSprites.walkA : playerSprites.walkB;
+    const walkFrame = Math.floor(performance.now() / 100) % 4;
+    sprite = playerSprites.walk[walkFrame];
   }
 
   if (!sprite || !sprite.ready || !sprite.frame) {
@@ -810,10 +928,9 @@ function drawPlayerSprite(fighter, isJumping) {
   if (fighter.facing === -1) {
     ctx.translate(drawX + drawW, 0);
     ctx.scale(-1, 1);
-    ctx.drawImage(sprite.frame, 0, drawY, drawW, drawH);
-  } else {
-    ctx.drawImage(sprite.frame, drawX, drawY, drawW, drawH);
   }
+  
+  ctx.drawImage(sprite.frame, drawX, drawY, drawW, drawH);
   ctx.restore();
 }
 
